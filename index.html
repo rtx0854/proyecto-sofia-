@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para la cumpleañera más terca 🌸</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500;700&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ========================================
+           SISTEMA DE DISEÑO Y VARIABLES
+           ========================================
+        */
+        :root {
+            --rosa-principal: #ff4d94;
+            --rosa-brillante: #ff75a0;
+            --rosa-pastel: #ffe3ec;
+            --dorado: #d4af37;
+            --blanco-cristal: rgba(255, 255, 255, 0.85);
+            --sombra-neon: 0 0 20px rgba(255, 77, 148, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #fff5f7;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* ========================================
+           FONDO DINÁMICO (CANVAS) - OPTIMIZADO
+           ========================================
+        */
+        #canvas-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 20% 50%, #fff0f5 0%, #ffeef2 50%, #ffe8f0 100%);
+        }
+
+        /* ========================================
+           CONTENEDORES (STAGES)
+           ========================================
+        */
+        .glass-card {
+            position: relative;
+            width: 90%;
+            max-width: 480px;
+            background: var(--blanco-cristal);
+            backdrop-filter: blur(15px);
+            border-radius: 40px;
+            padding: 40px 25px;
+            box-shadow: 0 20px 50px rgba(255, 77, 148, 0.15);
+            border: 2px solid white;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            scrollbar-width: none;
+        }
+
+        .glass-card::-webkit-scrollbar { display: none; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        /* ========================================
+           TIPOGRAFÍA Y ELEMENTOS VISUALES
+           ========================================
+        */
+        .main-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5rem;
+            color: var(--rosa-principal);
+            margin-bottom: 15px;
+            line-height: 1.2;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .description {
+            font-size: 1.1rem;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .cat-image {
+            width: 160px;
+            height: 160px;
+            border-radius: 20px;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 4px solid var(--rosa-pastel);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .cat-image:hover {
+            animation: shake 0.5s ease;
+        }
+
+        /* ========================================
+           BOTONES DINÁMICOS - OPTIMIZADO
+           ========================================
+        */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            width: 100%;
+            transition: gap 0.3s ease;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, var(--rosa-principal), var(--rosa-brillante));
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 77, 148, 0.3);
+            order: 1;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .btn-yes:hover { 
+            transform: scale(1.05); 
+            box-shadow: var(--sombra-neon);
+        }
+
+        .btn-yes:active {
+            transform: scale(0.98);
+        }
+
+        .btn-no {
+            background: linear-gradient(135deg, #cbd5e0, #a0aec0);
+            color: #4a5568;
+            order: 2;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-no:hover {
+            transform: translateX(-10px);
+        }
+
+        .btn-no:active {
+            transform: scale(0.95);
+        }
+
+        /* ========================================
+           EMOJI FLOTANTE - OPTIMIZADO
+           ========================================
+        */
+        .floating-emoji {
+            position: fixed;
+            font-size: 40px;
+            pointer-events: none;
+            animation: floatAway 2s ease-out forwards;
+            z-index: 1000;
+            will-change: transform, opacity;
+        }
+
+        @keyframes floatAway {
+            0% { 
+                opacity: 1;
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+            100% { 
+                opacity: 0;
+                transform: translateY(-150px) rotate(180deg) scale(0);
+            }
+        }
+
+        /* ========================================
+           MINIJUEGO DE RECOLECCIÓN - OPTIMIZADO
+           ========================================
+        */
+        #game-zone {
+            width: 100%;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 25px;
+            position: relative;
+            margin: 20px 0;
+            overflow: hidden;
+            border: 2px dashed var(--rosa-brillante);
+            box-shadow: inset 0 0 20px rgba(255, 77, 148, 0.1);
+        }
+
+        .target-item {
+            position: absolute;
+            font-size: 35px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.2s ease;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1));
+            animation: bounce 1.5s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        .target-item:hover {
+            transform: scale(1.2);
+        }
+
+        .target-item.clicked {
+            pointer-events: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #eee;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        #progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--rosa-principal), var(--dorado));
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 77, 148, 0.5);
+        }
+
+        #game-status {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--rosa-principal);
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* ========================================
+           CARTA FINAL Y POLAROIDS - TAMAÑO REDUCIDO
+           ========================================
+        */
+        .letter-box {
+            text-align: left;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            border-left: 5px solid var(--rosa-principal);
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .photo-stack {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        /* POLAROIDS MÁS PEQUEÑOS */
+        .polaroid {
+            background: white;
+            padding: 8px 8px 25px 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 110px;
+            transform: rotate(-3deg);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.15);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .polaroid:nth-child(even) { 
+            transform: rotate(4deg); 
+        }
+        
+        .polaroid:nth-child(even):hover { 
+            transform: rotate(0deg) scale(1.15); 
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: 110px;
+            object-fit: contain;
+            display: block;
+            border-radius: 2px;
+            background: #f9f9f9;
+        }
+
+        .polaroid span {
+            font-family: 'Dancing Script', cursive;
+            font-size: 0.85rem;
+            display: block;
+            margin-top: 8px;
+            text-align: center;
+            color: #555;
+        }
+
+        /* ========================================
+           MENSAJE DE MOTIVACIÓN
+           ========================================
+        */
+        .motivation-text {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--rosa-principal);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            animation: popIn 0.4s ease-out forwards;
+            box-shadow: 0 5px 15px rgba(255, 77, 148, 0.4);
+        }
+
+        .motivation-text::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid var(--rosa-principal);
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.8); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+        }
+
+        /* ========================================
+           CONFETTI EFFECT - OPTIMIZADO
+           ========================================
+        */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--rosa-principal);
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 2.5s ease-out forwards;
+            will-change: transform, opacity;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ========================================
+           BOTÓN DE MÚSICA
+           ========================================
+        */
+        #music-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--rosa-principal), var(--rosa-brillante));
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 77, 148, 0.4);
+            transition: all 0.3s ease;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #music-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(255, 77, 148, 0.6);
+        }
+
+        #music-toggle:active {
+            transform: scale(0.95);
+        }
+
+        #music-toggle.muted {
+            background: linear-gradient(135deg, #cbd5e0, #a0aec0);
+        }
+
+        /* ========================================
+           RESPONSIVIDAD
+           ========================================
+        */
+        @media (max-width: 480px) {
+            .main-title { font-size: 2rem; }
+            .glass-card { width: 92%; padding: 30px 15px; }
+            .btn { width: 100%; }
+            .photo-stack { 
+                flex-direction: row;
+                justify-content: center;
+            }
+            .polaroid {
+                width: 100px;
+            }
+            .polaroid img {
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-particles"></canvas>
+
+    <!-- MÚSICA DE FONDO -->
+    <audio id="background-music" loop>
+        <source src="musica/cumple.mp3" type="audio/mpeg">
+        <source src="musica/cumple.ogg" type="audio/ogg">
+    </audio>
+
+    <!-- Botón control de música -->
+    <button id="music-toggle" onclick="toggleMusic()">
+        🔊
+    </button>
+
+    <div class="glass-card" id="stage-start" style="display: flex;">
+        <h1 class="main-title">✨¡Hola!✨</h1>
+        <p class="description">Alguien me dijo que hoy una niña muy especial💫 y linda💞 cumple años. ¿Serás tú esa tal persona?</p>
+        <div class="btn-group">
+            <button class="btn btn-yes" onclick="goToGame()">¡Sí, soy yo! 💖</button>
+            <button class="btn btn-no" id="btn-no-logic">No, te equivocas</button>
+        </div>
+    </div>
+
+    <div class="glass-card" id="stage-joke">
+        <h1 class="main-title" id="joke-title">¡Oye!</h1>
+        <img id="joke-img" class="cat-image" src="">
+        <p class="description" id="joke-desc"></p>
+        <div class="btn-group" id="joke-btn-group" style="position: relative;">
+            <button class="btn btn-yes" id="joke-btn-yes">Está bien, ábrelo</button>
+            <button class="btn btn-no" id="joke-btn-no">No</button>
+        </div>
+    </div>
+
+    <div class="glass-card" id="stage-game">
+        <h1 class="main-title">¡Un momento! 🌸</h1>
+        <p class="description">Para desbloquear tu regalo, recolecta 10 flores mágicas flotantes.</p>
+        <div class="progress-container"><div id="progress-fill"></div></div>
+        <p id="game-status">Flores: 0 / 10</p>
+        <div id="game-zone"></div>
+    </div>
+
+    <div class="glass-card" id="stage-final">
+        <h1 class="main-title">¡Feliz Cumpleaños atrasado😅! 🎂</h1>
+        <div class="letter-box">
+            <p style="font-size: 1.1rem; line-height: 1.8;">
+                <b>Querida Sofía,</b><br><br>
+                Sé que a veces eres un poco fastidiosa y muchas veces no entiendo tus chistes, pero eres una de las mejores amigas que más aprecio. Contigo llevo conociéndote casi 4 años, muy largos, y me sorprende mucho cuánto has crecido.<br><br>
+                Eres una persona muy amable y buena, y mereces que te sucedan las mejores cosas del mundo. Nunca cambies, porque en tu sonrisa y en nuestras tonterías encontré tranquilidad. <br><br>
+                A pesar de la distancia, te mando un fuerte abrazo y un “te quiero” de parte mía. Ojalá puedas cumplir todo lo que te propongas este año, y nunca olvides que hay alguien que te quiere fuera de este país y espera el día para verte y darte un fuerte abrazo.
+                <b>¡Cuídate, mi pequeña niña te quiero un montón!</b>
+            </p>
+            <p style="text-align: right; color: var(--rosa-principal); font-family: 'Pacifico'; font-size: 1.4rem; margin-top: 15px;">
+                — Emilio 💕
+            </p>
+        </div>
+        
+        <!-- FOTOS LOCALES - Pon tus imágenes en la carpeta "imagenes" -->
+        <div class="photo-stack">
+            <div class="polaroid" onclick="wigglePolaroid(this)">
+                <img src="imagenes/sofi1.jpg" alt="Sofi 1">
+                <span>La más linda ✨</span>
+            </div>
+            <div class="polaroid" onclick="wigglePolaroid(this)">
+                <img src="imagenes/sofi2.jpg" alt="Sofi 2">
+                <span>Bestie 💖</span>
+            </div>
+        </div>
+        
+        <button class="btn btn-yes" style="margin-top: 25px;" onclick="partyEffect()">¡Celebrar con Confeti! 🎉</button>
+    </div>
+
+    <script>
+        /* ========================================
+           LÓGICA DEL FONDO ANIMADO - OPTIMIZADO
+           ========================================
+        */
+        const canvas = document.getElementById('canvas-particles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.init();
+            }
+            init() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 200;
+                this.size = Math.random() * 20 + 12;
+                this.speed = Math.random() * 1.2 + 0.4;
+                this.content = ['🌸', '💖', '🎈', '✨'][Math.floor(Math.random() * 4)];
+                this.opacity = Math.random() * 0.4 + 0.3;
+                this.velX = (Math.random() - 0.5) * 0.8;
+            }
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.font = `${this.size}px Arial`;
+                ctx.fillText(this.content, this.x, this.y);
+            }
+            update() {
+                this.y -= this.speed;
+                this.x += this.velX;
+                if (this.y < -50) this.init();
+            }
+        }
+
+        function setupParticles() {
+            resize();
+            for(let i=0; i<30; i++) particles.push(new Particle());
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            animationId = requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        setupParticles();
+
+        /* ========================================
+           CONTROL DE MÚSICA
+           ========================================
+        */
+        const music = document.getElementById('background-music');
+        const musicToggle = document.getElementById('music-toggle');
+        let musicPlaying = false;
+
+        // Intentar reproducir música al interactuar con la página
+        function playMusic() {
+            if (!musicPlaying) {
+                music.play().then(() => {
+                    musicPlaying = true;
+                    musicToggle.textContent = '🔊';
+                    musicToggle.classList.remove('muted');
+                }).catch(err => {
+                    console.log('Autoplay bloqueado, espera interacción del usuario');
+                });
+            }
+        }
+
+        function toggleMusic() {
+            if (musicPlaying) {
+                music.pause();
+                musicPlaying = false;
+                musicToggle.textContent = '🔇';
+                musicToggle.classList.add('muted');
+            } else {
+                music.play();
+                musicPlaying = true;
+                musicToggle.textContent = '🔊';
+                musicToggle.classList.remove('muted');
+            }
+        }
+
+        // Iniciar música con el primer click
+        document.addEventListener('click', playMusic, { once: true });
+
+        /* ========================================
+           EMOJIS FLOTANTES AL HACER CLICK - OPTIMIZADO
+           ========================================
+        */
+        let emojiPool = [];
+        function createFloatingEmoji(x, y, emoji) {
+            if (emojiPool.length >= 5) {
+                const oldest = emojiPool.shift();
+                if (oldest && oldest.parentNode) oldest.remove();
+            }
+            
+            const el = document.createElement('div');
+            el.className = 'floating-emoji';
+            el.textContent = emoji;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            document.body.appendChild(el);
+            emojiPool.push(el);
+            
+            setTimeout(() => {
+                el.remove();
+                emojiPool = emojiPool.filter(e => e !== el);
+            }, 2000);
+        }
+
+        /* ========================================
+           LÓGICA DE LAS BROMAS (NO QUIERO)
+           ========================================
+        */
+        const jokes = [
+            { t: "¿Cómo que no? 😿", d: "No seas así Sofi, me esforcé mucho haciendo esto. ¡Piénsalo bien!", i: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3ZidXNidm80bm9pZ3R3eGd2eW81bm9pZ3R3eGd2eW81bm9pZ3R3eGd2ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/9Y5BbDSkSTiY8/giphy.gif" },
+            { t: "¡Qué malvada! 😢", d: "Me vas a hacer llorar... por favor, abre el regalo. ¡Te va a gustar!", i: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnBwam8xam14Znd6Z3Bybm9pZ3R3eGd2eW81bm9pZ3R3eGd2eW81bm9pZ3R3eGd2eW81bm9pZ3R3eGd2ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/OPU6wG8HNGLyc/giphy.gif" },
+            { t: "¡Terca nivel Dios! 😤", d: "Ya sabía que eras terca, pero esto es otro nivel. ¡Última oportunidad!", i: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHN3bm9pZ3R3eGd2eW81bm9pZ3R3eGd2eW81bm9pZ3R3eGd2eW81bm9pZ3R3eGd2ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/8vL5aCqAqf3hYp7K7y/giphy.gif" }
+        ];
+
+        let jokeIndex = 0;
+        const motivations = [
+            "¡Dale que sí! 💪",
+            "¡Vamos Sofi! 🌟",
+            "¡Casi casi! 🎯"
+        ];
+
+        document.getElementById('btn-no-logic').onclick = (e) => {
+            createFloatingEmoji(e.clientX, e.clientY, '😭');
+            showJoke();
+        };
+
+        document.getElementById('joke-btn-no').onclick = (e) => {
+            createFloatingEmoji(e.clientX, e.clientY, '💔');
+            jokeIndex++;
+            if(jokeIndex < jokes.length) {
+                showJoke();
+                showMotivation();
+            } else {
+                window.location.href = "https://youtu.be/dQw4w9WgXcQ";
+            }
+        };
+
+        function showMotivation() {
+            const btnGroup = document.getElementById('joke-btn-group');
+            const existing = btnGroup.querySelector('.motivation-text');
+            if (existing) existing.remove();
+            
+            const motivationEl = document.createElement('div');
+            motivationEl.className = 'motivation-text';
+            motivationEl.textContent = motivations[jokeIndex];
+            btnGroup.appendChild(motivationEl);
+            
+            setTimeout(() => motivationEl.remove(), 1800);
+        }
+
+        function showJoke() {
+            document.getElementById('stage-start').style.display = 'none';
+            document.getElementById('stage-joke').style.display = 'flex';
+            const j = jokes[jokeIndex];
+            document.getElementById('joke-title').innerText = j.t;
+            document.getElementById('joke-desc').innerText = j.d;
+            document.getElementById('joke-img').src = j.i;
+            
+            const btnGroup = document.getElementById('joke-btn-group');
+            const yesBtn = document.getElementById('joke-btn-yes');
+            
+            const newGap = 15 + (jokeIndex * 30);
+            btnGroup.style.gap = newGap + 'px';
+            
+            const scale = 1 + (jokeIndex * 0.3);
+            yesBtn.style.transform = `scale(${scale})`;
+        }
+
+        document.getElementById('joke-btn-yes').onclick = (e) => {
+            createFloatingEmoji(e.clientX, e.clientY, '🎉');
+            setTimeout(() => goToGame(), 300);
+        };
+
+        /* ========================================
+           LÓGICA DEL JUEGO - OPTIMIZADO Y CORREGIDO
+           ========================================
+        */
+        let score = 0;
+        let gameActive = false;
+
+        function goToGame() {
+            document.querySelectorAll('.glass-card').forEach(c => c.style.display = 'none');
+            document.getElementById('stage-game').style.display = 'flex';
+            gameActive = true;
+            score = 0;
+            document.getElementById('game-status').innerText = `Flores: 0 / 10`;
+            document.getElementById('progress-fill').style.width = '0%';
+            spawnTarget();
+        }
+
+        function spawnTarget() {
+            if(score >= 10) {
+                gameActive = false;
+                createCelebration();
+                setTimeout(() => {
+                    document.getElementById('stage-game').style.display = 'none';
+                    document.getElementById('stage-final').style.display = 'flex';
+                }, 1000);
+                return;
+            }
+            
+            const zone = document.getElementById('game-zone');
+            const flower = document.createElement('div');
+            flower.className = 'target-item';
+            flower.innerHTML = ['🌸', '🌷', '🌺', '🌼'][Math.floor(Math.random()*4)];
+            flower.style.left = Math.random() * 75 + 10 + '%';
+            flower.style.top = Math.random() * 65 + 10 + '%';
+            flower.style.animationDelay = Math.random() * 0.5 + 's';
+            
+            let clicked = false;
+            
+            flower.onclick = (e) => {
+                if (clicked || !gameActive) return;
+                clicked = true;
+                flower.classList.add('clicked');
+                
+                score++;
+                document.getElementById('game-status').innerText = `Flores: ${score} / 10`;
+                document.getElementById('progress-fill').style.width = (score * 10) + '%';
+                
+                createFloatingEmoji(e.clientX, e.clientY, '✨');
+                
+                flower.style.transform = 'scale(0) rotate(360deg)';
+                flower.style.transition = 'transform 0.3s ease-out';
+                
+                setTimeout(() => {
+                    flower.remove();
+                    if (gameActive) spawnTarget();
+                }, 300);
+            };
+            zone.appendChild(flower);
+        }
+
+        function createCelebration() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = ['#ff4d94', '#ffd700', '#ff69b4'][Math.floor(Math.random() * 3)];
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 2500);
+                }, i * 30);
+            }
+        }
+
+        function partyEffect() {
+            for(let i=0; i<80; i++) {
+                setTimeout(() => {
+                    const p = new Particle();
+                    p.y = canvas.height / 2;
+                    p.x = canvas.width / 2;
+                    p.speed = Math.random() * 12 - 6;
+                    p.velX = Math.random() * 12 - 6;
+                    p.size = Math.random() * 35 + 20;
+                    particles.push(p);
+                }, i * 10);
+            }
+            
+            setTimeout(() => {
+                alert("¡Feliz cumple Sofi! Pásalo increíble 🎉✨💖");
+            }, 500);
+        }
+
+        function wigglePolaroid(polaroid) {
+            polaroid.style.animation = 'shake 0.5s ease';
+            setTimeout(() => {
+                polaroid.style.animation = '';
+            }, 500);
+        }
+    </script>
+</body>
+</html>
